@@ -9,8 +9,12 @@
 
   <div class="container">
     <header>
-      <h1>🤖 PR 練習 Chatbot</h1>
-      <p class="subtitle">W5 Pull Request 練習</p>
+      <div class="header-top">
+        <h1>🤖 PR 練習 Chatbot</h1>
+        <button id="dark-mode-toggle" onclick="toggleDarkMode()" title="切換深色模式">🌙</button>
+      </div>
+      <p class="subtitle">W5 Pull Request 練習 — by d1123883</p>
+      <p id="msg-counter" class="msg-counter">💬 訊息數：0</p>
     </header>
 
     <div id="chat-box">
@@ -26,6 +30,26 @@
   </div>
 
   <script>
+    let messageCount = 0;
+
+    const botReplies = [
+      text => `你說了「${text}」！🤔`,
+      text => `收到！「${text}」是個有趣的想法 💡`,
+      text => `嗯嗯～關於「${text}」，讓我想想... 🧠`,
+      text => `「${text}」！好的，我會記住的 📝`,
+      text => `哈哈，「${text}」真有趣 😄`,
+    ];
+
+    function updateCounter() {
+      document.getElementById('msg-counter').textContent = `💬 訊息數：${messageCount}`;
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+      const btn = document.getElementById('dark-mode-toggle');
+      btn.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    }
+
     function sendMessage() {
       const input = document.getElementById('user-input');
       const chatBox = document.getElementById('chat-box');
@@ -33,15 +57,31 @@
 
       if (!text) return;
 
+      messageCount++;
+      updateCounter();
+
       const userDiv = document.createElement('div');
       userDiv.className = 'message user';
       userDiv.textContent = text;
       chatBox.appendChild(userDiv);
 
-      const botDiv = document.createElement('div');
-      botDiv.className = 'message bot';
-      botDiv.textContent = `你說了「${text}」！`;
-      chatBox.appendChild(botDiv);
+      // 顯示打字動畫
+      const typingDiv = document.createElement('div');
+      typingDiv.className = 'message bot typing';
+      typingDiv.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+      chatBox.appendChild(typingDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // 延遲後顯示回覆
+      setTimeout(() => {
+        chatBox.removeChild(typingDiv);
+        const botDiv = document.createElement('div');
+        botDiv.className = 'message bot';
+        const replyFn = botReplies[Math.floor(Math.random() * botReplies.length)];
+        botDiv.textContent = replyFn(text);
+        chatBox.appendChild(botDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }, 800);
 
       input.value = '';
       chatBox.scrollTop = chatBox.scrollHeight;
