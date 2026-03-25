@@ -10,7 +10,11 @@
   <div class="container">
     <header>
       <h1>🤖 PR 練習 Chatbot</h1>
-      <p class="subtitle">W5 Pull Request 練習</p>
+      <p class="subtitle">W5 Pull Request 練習 — by d1123883</p>
+      <div class="search-bar">
+        <input id="search-input" type="text" placeholder="🔍 搜尋訊息..." oninput="searchMessages(this.value)">
+        <span id="search-count" class="search-count"></span>
+      </div>
     </header>
 
     <div id="chat-box">
@@ -26,6 +30,42 @@
   </div>
 
   <script>
+    function searchMessages(keyword) {
+      const messages = document.querySelectorAll('#chat-box .message');
+      let matchCount = 0;
+      const countEl = document.getElementById('search-count');
+
+      messages.forEach(msg => {
+        // 先還原 highlight
+        const original = msg.getAttribute('data-original') || msg.textContent;
+        msg.setAttribute('data-original', original);
+
+        if (!keyword) {
+          msg.classList.remove('hidden');
+          msg.innerHTML = original;
+          return;
+        }
+
+        if (original.toLowerCase().includes(keyword.toLowerCase())) {
+          msg.classList.remove('hidden');
+          matchCount++;
+          // 高亮匹配文字
+          const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+          msg.innerHTML = original.replace(regex, '<mark class="highlight">$1</mark>');
+        } else {
+          msg.classList.add('hidden');
+          msg.innerHTML = original;
+        }
+      });
+
+      if (keyword) {
+        countEl.textContent = `找到 ${matchCount} 筆`;
+        countEl.style.display = 'inline';
+      } else {
+        countEl.style.display = 'none';
+      }
+    }
+
     function sendMessage() {
       const input = document.getElementById('user-input');
       const chatBox = document.getElementById('chat-box');
@@ -42,6 +82,10 @@
       botDiv.className = 'message bot';
       botDiv.textContent = `你說了「${text}」！`;
       chatBox.appendChild(botDiv);
+
+      // 清除搜尋狀態
+      document.getElementById('search-input').value = '';
+      searchMessages('');
 
       input.value = '';
       chatBox.scrollTop = chatBox.scrollHeight;
